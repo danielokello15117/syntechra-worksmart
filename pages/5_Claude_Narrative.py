@@ -1,9 +1,9 @@
 import time
 import streamlit as st
+from src.ui_components import page_heading
 from src.ui_analysis import active_analysis, show_metrics
 from src.claude import ClaudeConfig, ClaudeError, build_payload, deterministic_summary, generate_narrative, review_warnings
-st.title("Claude narrative")
-st.caption("Optional narrative assistant • deterministic financial figures remain authoritative.")
+page_heading("Claude narrative", "Free rule-based summary and optional Claude integration.")
 view, metrics, period, signature = active_analysis()
 show_metrics(metrics, period)
 payload = build_payload(view, metrics)

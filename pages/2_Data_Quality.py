@@ -1,6 +1,7 @@
 import streamlit as st
+from src.ui_components import page_heading
 from src.quality import assess
-st.title("Data quality")
+page_heading("Data quality", "Inspect and resolve issues before including transactions in financial analysis.")
 if "df" not in st.session_state:
     st.info("Load data on the Upload page first.")
     st.stop()

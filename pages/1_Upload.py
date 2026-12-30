@@ -1,18 +1,14 @@
 from hashlib import sha256
-from pathlib import Path
 import streamlit as st
 from src.ingestion import IngestionError, read_upload, sheet_names, default_mapping, map_fields, FIELDS
 from src.quality import REQUIRED
 from src.workflow import activate_dataset
+from src.ui_components import load_demo, page_heading
 
-st.title("Upload & map transactions")
-st.caption("CSV or XLSX • 10 MB maximum • 50,000 records • Original bytes remain unchanged.")
+page_heading("Upload & map transactions", "CSV or XLSX • 10 MB maximum • 50,000 records • Original bytes remain unchanged.")
 st.warning("For the hosted demonstration, use fictional or non-sensitive data only. Uploaded files are processed on the server; no durable retention is promised.")
 if st.button("Load bundled synthetic sample", type="primary"):
-    path = Path(__file__).resolve().parents[1] / "sample_data" / "synthetic_transactions.csv"
-    raw = path.read_bytes()
-    source = read_upload(path.name, raw)
-    activate_dataset(st.session_state, map_fields(source, default_mapping(source.columns)), raw=raw, name=path.name)
+    load_demo()
     st.success("Loaded 300 fictional transactions.")
 upload = st.file_uploader("Choose a transaction file", type=["csv", "xlsx"])
 if upload is not None:
