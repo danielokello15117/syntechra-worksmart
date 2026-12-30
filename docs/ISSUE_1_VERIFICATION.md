@@ -46,6 +46,12 @@ the shared validated dashboard/PDF filter state, full audit handling,
 Claude integration, persistence, and user pilot work are unresolved.
 No commercial readiness or measured productivity gains are claimed.
 
-The local source is verified. Do not close GitHub Issue #1 until the expanded
-source tree is actually published to the repository and remote checks are
-verified. The initial GitHub commit contains the three original starter files.
+The local source was verified. After the starter files were uploaded, the
+complete source tree was published on public GitHub `main` at commit
+[`78ec44f`](https://github.com/danielokello15117/syntechra-worksmart/commit/78ec44f46e8f71f524c38e84b91574e9af26cc9f).
+All 28 required source files matched exactly; the independently reconstructed
+published source passed 24 tests and its health endpoint returned `ok`.
+[GitHub Actions run 52764084649](https://github.com/danielokello15117/syntechra-worksmart/actions/runs/52764084649)
+passed for Python 3.11 and 3.12. The initial root CSV was retained separately
+from the canonical fixture in `sample_data/`. Issue #1 acceptance evidence
+is complete; closure is a separate GitHub issue-tracking action by the owner.
