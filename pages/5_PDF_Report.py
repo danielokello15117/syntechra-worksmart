@@ -1,8 +1,9 @@
 from hashlib import sha256
 import streamlit as st
+from src.ui_components import page_heading
 from src.ui_analysis import active_analysis, show_metrics
 from src.reporting import generate_report
-st.title("Export financial PDF report")
+page_heading("Export financial PDF report", "Prepare a downloadable report from your confirmed selection.")
 view, metrics, period, signature = active_analysis()
 show_metrics(metrics, period)
 st.caption("Uses exactly the same confirmed filters and validated records as the dashboard. To change them, return to Financial dashboard.")
