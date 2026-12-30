@@ -133,3 +133,57 @@ New pages: **Review and clean data** and **Interactive financial explorer**. The
 
 ## PDF reporting and Codex continuation
 A new **Export financial PDF report** page generates a deterministic PDF containing UGX KPIs, monthly figures, top expense categories, data-quality/exclusion notes, and optional user-reviewed narrative. Reports use the full eligible dataset, **not the interactive explorer's current category/date filters**; aligning report filters with the explorer is a tracked next improvement. `CODEX_MASTER_PROMPT.md` provides a unified instruction for Codex to continue improving the existing project. Run `python -m pytest -q` before each major change.
+
+## Version 3: ingestion, dashboard and Claude milestone
+
+The v3 implementation extends v2 in place. Upload UTF-8 CSV or XLSX (10 MB, at
+most 50,000 records); select an Excel sheet, explicitly map the seven canonical
+fields, and confirm. Six fields are required; description is optional. The
+original bytes are retained in session memory for download. Mapping a new
+dataset resets stale analysis, corrections, exclusions, filters and narratives.
+
+Data quality checks are conservative. In Review and clean, approve proposals
+or make a manual cell correction; excluded rows are not deleted. Download the
+reviewed CSV/XLSX and issue/audit logs. Choose Financial dashboard and apply
+date/category filters. Those confirmed filters also apply to Financial explorer,
+Claude narrative and PDF report. Only eligible UGX records contribute to totals.
+Track real observed durations on Productivity tracker; no time savings are
+assumed.
+
+### Run locally
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+### Optional Claude
+
+The deterministic summary, all charts, cleaning and PDF report work without a
+key. For an authorized private deployment, configure the following environment
+variables (or root-level Streamlit secrets, never commit them):
+```toml
+WORKSMART_ENABLE_CLAUDE = "true"
+ANTHROPIC_API_KEY = "YOUR_PRIVATE_KEY"
+ANTHROPIC_MODEL = "YOUR_AVAILABLE_MODEL_ID"
+```
+Only allowlisted numeric aggregates and known categories are sent after explicit
+consent. The payload is visible before submission; AI claims are reviewed and
+must be manually approved before PDF export. API exceptions are sanitized.
+No live provider credentials were used in local tests. Do not expose a shared
+billable API key on a public demo.
+
+### Live testing and deployment
+
+Community Cloud: https://share.streamlit.io/ — choose the authorized GitHub
+repository, branch `main`, main file `app.py`, Python 3.12. No secret is needed
+for a synthetic-data demonstration. Use the assigned live URL only once the
+deployment is healthy. See [v3 implementation and verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
+
+**Limitations:** This remains a portfolio prototype, not an audited financial
+system. Use fictional data on hosted demos. Data and logs are session-local;
+SQLite persistence, access controls for private data and real usability testing
+are separate backlog work.

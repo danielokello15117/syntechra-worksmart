@@ -24,11 +24,11 @@ def home() -> None:
         "- Record observed manual and assisted task durations."
     )
     st.info(
-        "No API key is required. Claude integration and persistent analysis runs "
-        "are planned, not enabled."
+        "No API key is required for ingestion, cleaning, dashboarding or PDF export. "
+        "Claude narratives are optional and require explicitly configured credentials and consent."
     )
     st.warning(
-        "Prototype only. Calculations exclude flagged records and are not suitable "
+        "For hosted testing, use synthetic data only. Prototype only. Calculations exclude flagged records and are not suitable "
         "for audited financial reporting. Use synthetic data while evaluating the app."
     )
 
@@ -44,8 +44,9 @@ navigation = st.navigation(
             st.Page("pages/3_Cleaning.py", title="Review and clean", url_path="Cleaning"),
         ],
         "Analysis & reporting": [
+            st.Page("pages/3_Dashboard.py", title="Financial dashboard", url_path="Dashboard"),
             st.Page("pages/4_Financial_Explorer.py", title="Financial explorer", url_path="Financial_Explorer"),
-            st.Page("pages/3_Dashboard.py", title="Dashboard preview", url_path="Dashboard"),
+            st.Page("pages/5_Claude_Narrative.py", title="Claude narrative", url_path="Claude_Narrative"),
             st.Page("pages/5_PDF_Report.py", title="PDF report", url_path="PDF_Report"),
             st.Page("pages/4_Productivity.py", title="Productivity tracker", url_path="Productivity"),
         ],

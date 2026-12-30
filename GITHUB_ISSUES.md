@@ -24,7 +24,7 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 - [x] Add tests or verification evidence (local)
 - [x] Update documentation (local)
 
-**Publication status:** Local acceptance verified; source update and GitHub CI pending. See [Issue 2 verification](docs/ISSUE_2_VERIFICATION.md).
+**Publication status:** Published at v2 (commit 10ee8da); GitHub Actions passed. See [Issue 2 verification](docs/ISSUE_2_VERIFICATION.md).
 
 ## Issue #3: Upload and preview CSV/XLSX
 **Labels:** `phase:ingestion`, `priority:P0`
@@ -32,9 +32,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #1
 **Description:** Limit uploads to 10 MB; validate extension/content; select Excel sheet; show preview.
 **Acceptance criteria:** Valid files load; corrupt, oversized and unsupported files fail gracefully.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #4: Map transaction fields
 **Labels:** `phase:ingestion`, `priority:P0`
@@ -42,9 +44,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #3
 **Description:** UI maps transaction_id, date, type, category, amount, description, currency.
 **Acceptance criteria:** Alternate column names can be mapped; required fields enforced.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #5: Implement data-quality engine
 **Labels:** `phase:quality`, `priority:P0`
@@ -52,9 +56,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #4
 **Description:** Detect missing required fields, invalid dates, nonnumeric amounts, duplicates and category inconsistencies.
 **Acceptance criteria:** Counts and row references match fixture expectations; tests cover each defect.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #6: Build non-destructive cleaning review
 **Labels:** `phase:quality`, `priority:P0`
@@ -62,9 +68,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #5
 **Description:** Preview proposed fixes and allow explicit approval; retain original bytes.
 **Acceptance criteria:** No silent deletion or fabricated values; export reflects only approved changes.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #7: Export cleaned CSV/XLSX
 **Labels:** `phase:quality`, `priority:P0`
@@ -72,9 +80,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #6
 **Description:** Provide cleaned file and issue log.
 **Acceptance criteria:** Downloaded data matches approved changes; original preserved.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #8: Define metrics and currency rules
 **Labels:** `phase:analytics`, `priority:P0`
@@ -82,9 +92,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #5
 **Description:** Compute income, expenses, net movement and counts from validated data; exclude invalid records and separate currencies.
 **Acceptance criteria:** Unit tests cover signs, date boundaries, missing values, mixed currencies.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #9: Build interactive dashboard
 **Labels:** `phase:analytics`, `priority:P0`
@@ -92,9 +104,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #8
 **Description:** KPIs and Plotly monthly trends, category expenses, transaction volume; date/category filters.
 **Acceptance criteria:** Visual totals reconcile with filtered records.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #10: Implement task time tracker
 **Labels:** `phase:productivity`, `priority:P0`
@@ -102,9 +116,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #1
 **Description:** Capture manual and assisted durations, task name, date and notes; calculate difference and percentage.
 **Acceptance criteria:** Zero manual duration shows N/A; negative savings retained; no invented timings.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #11: Integrate Claude for narrative summaries
 **Labels:** `phase:ai`, `priority:P1`
@@ -112,9 +128,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #8
 **Description:** Use Anthropic SDK and environment secrets; send aggregated metrics only by default.
 **Acceptance criteria:** API errors handled; no raw transactions transmitted by default.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #12: Add narrative verification safeguards
 **Labels:** `phase:ai`, `priority:P1`
@@ -122,9 +140,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #11
 **Description:** Show input metrics, label AI text, flag unsupported causal claims; user reviews before PDF export.
 **Acceptance criteria:** Narratives cannot overwrite deterministic calculations; review step visible.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #13: Generate downloadable PDF report
 **Labels:** `phase:reporting`, `priority:P0`
@@ -132,9 +152,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** #9
 **Description:** Include period, currency, metrics, charts, quality notes, optional reviewed AI narrative and methodology.
 **Acceptance criteria:** PDF values reconcile with dashboard; report works with AI disabled.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local; mocked Claude provider where applicable)
+- [x] Update documentation (local)
+
+**Evidence:** [v3 milestone verification](docs/STAGES_3_TO_AI_VERIFICATION.md).
 
 ## Issue #14: Save and reopen analysis runs
 **Labels:** `phase:persistence`, `priority:P1`
