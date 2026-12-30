@@ -64,16 +64,17 @@ CATEGORY_COLORS = ["#6152CF", "#15968A", "#C96B4D", "#8390BD", "#D6A13C", "#9B77
 
 def show_metrics(metrics, period):
     st.caption(f"Eligible period: {period} • UGX only; no currency conversion.")
-    columns = st.columns(4)
     values = [
         ("income_metric", "Income (UGX)", f'{metrics["income"]:,.0f}'),
         ("expense_metric", "Expenses (UGX)", f'{metrics["expenses"]:,.0f}'),
         ("net_metric", "Net movement (UGX)", f'{metrics["net"]:,.0f}'),
         ("records_metric", "Included records", metrics["count"]),
     ]
-    for col, (key, label, value) in zip(columns, values):
-        with col, st.container(key=key):
-            st.metric(label, value)
+    with st.container(key="overview_metrics"):
+        columns = st.columns(4)
+        for col, (key, label, value) in zip(columns, values):
+            with col, st.container(key=key):
+                st.metric(label, value)
     st.caption(
         f'{metrics["issue_entries"]} unresolved issues · {metrics["excluded_union"]} flagged or excluded rows · '
         f'{metrics["filtered_out"]} eligible rows outside filters · {metrics["source_rows"]} source records'
