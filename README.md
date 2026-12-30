@@ -187,3 +187,11 @@ deployment is healthy. See [v3 implementation and verification](docs/STAGES_3_TO
 system. Use fictional data on hosted demos. Data and logs are session-local;
 SQLite persistence, access controls for private data and real usability testing
 are separate backlog work.
+
+## Visual refresh
+
+WorkSmart's dashboard-inspired interface uses a consistent local theme, an
+overview on Home, interactive financial charts, a recent-transaction table and
+free rule-based insights. All existing data review, filtering, PDF and optional
+Claude features are retained. See [UI refresh design notes](docs/UI_REFRESH.md)
+for design references and verification instructions.
