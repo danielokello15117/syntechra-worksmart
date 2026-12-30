@@ -9,7 +9,7 @@ st.set_page_config(
     page_title="SYNTECHRA WorkSmart",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 
