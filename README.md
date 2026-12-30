@@ -2,7 +2,7 @@
 
 **AI-assisted financial reporting, data quality, and productivity measurement.**
 
-> Project status: **Working local Streamlit prototype; Issue #1 foundation verified.** Later backlog items remain open pending acceptance testing. This is not a deployed or commercially ready product.
+> Project status: **Working Streamlit prototype; Issue #1 foundation verified on GitHub. Issue #2 deterministic synthetic data and data dictionary verified locally; publication pending.** Later backlog items remain open pending acceptance testing. This is not a deployed or commercially ready product.
 
 ## Problem and goal
 Routine spreadsheet reporting often involves repeated cleanup, chart creation, narrative drafting, and manual tracking. WorkSmart aims to help a user upload transactions, inspect quality issues, approve cleaning, analyze results, generate a PDF, and measure actual time saved. Built as a portfolio project and potential training demonstration for SYNTECHRA.
@@ -24,12 +24,12 @@ Python 3.11+, Streamlit, pandas, openpyxl, Plotly, ReportLab, pypdf and pytest a
 ```text
 app.py                   # Streamlit navigation and home
 pages/                   # Upload, review, analytics, reports, productivity
-src/                     # Data quality, cleaning, analytics, reporting
+src/                     # Data quality, cleaning, analytics, reporting, synthetic generator
 tests/                   # Regression and foundation smoke tests
-docs/                    # Edge cases and milestone evidence
+docs/                    # Data dictionary, edge cases and milestone evidence
 sample_data/             # Bundled fictional transaction CSV
 .streamlit/config.toml   # Local-only app configuration
-.github/workflows/       # Proposed GitHub Actions test matrix
+.github/workflows/       # GitHub Actions test matrix
 .env.example             # Blank optional future AI configuration
 requirements.txt
 GITHUB_ISSUES.md
@@ -67,22 +67,22 @@ For privacy, the default configuration binds to loopback, disables Streamlit usa
 See [Issue 1 verification](docs/ISSUE_1_VERIFICATION.md) for recorded tests and limitations.
 
 ## Synthetic sample dataset
-`sample_data/synthetic_transactions.csv` contains **300 fictional UGX transactions** across 2026. Columns: `transaction_id`, `transaction_date` (ISO date when valid), `transaction_type` (`income`/`expense`), `category`, `amount_ugx` (non-negative magnitude), `description`, `currency` (`UGX`). The sample includes intentional problems for validation testing; the complete updated list of defects (including those added after this initial table) is in [DATA_QUALITY_CASES.md](docs/DATA_QUALITY_CASES.md):
 
-| CSV data row (excluding header) | Deliberate issue |
-|---|---|
-| 12 | Missing date |
-| 26 | Invalid date `2026-02-30` |
-| 40 | Nonnumeric amount |
-| 58 | Missing amount |
-| 77 | Category padded and lowercased |
-| 96 | Category uppercased |
-| 121 | Duplicate transaction ID (same as row 120) |
-| 176 | Missing transaction type |
-| 202 | Missing currency |
-| 241 | Invalid date `31/11/2026` |
+`sample_data/synthetic_transactions.csv` contains **300 fictional UGX transactions** across 2026, with seven fields for identifiers, dates, transaction directions, categories, amounts, descriptions and currency. The app uses this file (not the earlier root-level Starter Pack CSV).
 
-**Data semantics:** `amount_ugx` is a positive magnitude; `transaction_type` determines income versus expense. Net movement = sum(income) minus sum(expense). Invalid rows must be flagged and excluded from metrics until resolved; never silently treat missing amounts as zero. Duplicate ID is a warning requiring review, not automatic deletion. Dates use 2026 as the reporting year. All data is synthetic and not representative of an actual business.
+- The deterministic generator in `src/synthetic_data.py` reproduces the original fixture **byte-for-byte**. The fixture was not replaced or normalized.
+- [Data dictionary](docs/DATA_DICTIONARY.md): field definitions, types, allowed values, privacy, amount/currency semantics and reproduction commands.
+- [Data quality cases](docs/DATA_QUALITY_CASES.md): exact deliberately injected defects and expected review outcomes.
+- [Issue 2 verification](docs/ISSUE_2_VERIFICATION.md): acceptance checklist and test results.
+
+Check or independently regenerate the sample from the repository root:
+
+```bash
+python -m src.synthetic_data --check
+python -m src.synthetic_data --output exports/regenerated_transactions.csv
+```
+
+Use your virtual environment's Python if appropriate. The generator refuses to overwrite a different existing file. 21 deliberate cell changes flag 22 transaction rows; the current engine reports 26 issue entries and uses 278 eligible records for exploratory metrics. These are synthetic test results, not real financial figures.
 
 ## MVP workflow
 1. Upload file and choose sheet if applicable.
