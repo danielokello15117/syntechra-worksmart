@@ -1,6 +1,7 @@
 import streamlit as st
+from src.ui_components import page_heading
 from src.ui_analysis import active_analysis, show_metrics, show_charts
-st.title("Financial explorer")
+page_heading("Financial explorer", "Explore the active selection and compare hypothetical expense scenarios.")
 view, metrics, period, signature = active_analysis(controls=True)
 show_metrics(metrics, period)
 show_charts(view)
