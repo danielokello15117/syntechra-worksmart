@@ -2,7 +2,7 @@
 
 **AI-assisted financial reporting, data quality, and productivity measurement.**
 
-> Project status: **MVP specification and synthetic sample data provided. The application has not yet been implemented.** Do not interpret the screenshots, outcomes, or capabilities below as a deployed product.
+> Project status: **Working local Streamlit prototype; Issue #1 foundation verified.** Later backlog items remain open pending acceptance testing. This is not a deployed or commercially ready product.
 
 ## Problem and goal
 Routine spreadsheet reporting often involves repeated cleanup, chart creation, narrative drafting, and manual tracking. WorkSmart aims to help a user upload transactions, inspect quality issues, approve cleaning, analyze results, generate a PDF, and measure actual time saved. Built as a portfolio project and potential training demonstration for SYNTECHRA.
@@ -17,32 +17,57 @@ Routine spreadsheet reporting often involves repeated cleanup, chart creation, n
 - PDF reports, saved analysis metadata, and six-module training walkthrough.
 
 ## Stack
-Python 3.11+, Streamlit, pandas, openpyxl, Plotly, SQLite, Anthropic Python SDK, ReportLab, pytest. **These are planned dependencies, not yet installed by this repository.**
+Python 3.11+, Streamlit, pandas, openpyxl, Plotly, ReportLab, pypdf and pytest are the current dependencies. SQLite and the Anthropic SDK are planned; no credentials are needed to run the prototype.
 
-## Repository layout (target)
+## Repository layout
+
 ```text
-app.py
+app.py                   # Streamlit navigation and home
+pages/                   # Upload, review, analytics, reports, productivity
+src/                     # Data quality, cleaning, analytics, reporting
+tests/                   # Regression and foundation smoke tests
+docs/                    # Edge cases and milestone evidence
+sample_data/             # Bundled fictional transaction CSV
+.streamlit/config.toml   # Local-only app configuration
+.github/workflows/       # Proposed GitHub Actions test matrix
+.env.example             # Blank optional future AI configuration
 requirements.txt
-.env.example
-src/{ingestion,validation,cleaning,analytics,ai_assistant,reporting,productivity,database}.py
-pages/{1_Upload,2_Data_Quality,3_Dashboard,4_AI_Insights,5_Reports,6_Productivity}.py
-tests/
-sample_data/
-docs/
+GITHUB_ISSUES.md
+CODEX_MASTER_PROMPT.md
 ```
 
-## Quick start (after implementation)
-```bash
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
+## Quick start
+
+Python 3.11 or 3.12 is recommended. From the repository root (the folder containing `app.py`):
+
+### Windows 11 PowerShell
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
-This package contains **planning artifacts and a dataset only**. The above commands will work after the application and requirements file are implemented.
+
+If you have Python 3.11 instead, use `py -3.11 -m venv .venv`. No PowerShell activation or execution-policy change is required.
+
+### Linux / macOS
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python -m streamlit run app.py
+```
+
+Open **http://127.0.0.1:8501** (or the local URL printed in the terminal), choose **Upload**, and click **Load bundled synthetic sample**. Use the sidebar to review quality issues, clean records, explore the financial data, export PDF reports, and enter observed task durations. Stop the server with Ctrl+C.
+
+For privacy, the default configuration binds to loopback, disables Streamlit usage telemetry, and caps uploads at 10 MB. It is a local single-user prototype, not a secure multi-user host. No Claude key is needed.
+
+See [Issue 1 verification](docs/ISSUE_1_VERIFICATION.md) for recorded tests and limitations.
 
 ## Synthetic sample dataset
-`synthetic_transactions.csv` contains **300 fictional UGX transactions** across 2026. Columns: `transaction_id`, `transaction_date` (ISO date when valid), `transaction_type` (`income`/`expense`), `category`, `amount_ugx` (non-negative magnitude), `description`, `currency` (`UGX`). The sample includes intentional problems for validation testing:
+`sample_data/synthetic_transactions.csv` contains **300 fictional UGX transactions** across 2026. Columns: `transaction_id`, `transaction_date` (ISO date when valid), `transaction_type` (`income`/`expense`), `category`, `amount_ugx` (non-negative magnitude), `description`, `currency` (`UGX`). The sample includes intentional problems for validation testing; the complete updated list of defects (including those added after this initial table) is in [DATA_QUALITY_CASES.md](docs/DATA_QUALITY_CASES.md):
 
 | CSV data row (excluding header) | Deliberate issue |
 |---|---|
@@ -99,3 +124,12 @@ When implemented, include commit history, a short screen recording, screenshots,
 
 ## License
 License not selected. Add a LICENSE file before public reuse or distribution.
+
+## Implemented skeleton (current package)
+This repository now includes a **working Streamlit prototype** with upload/preview, read-only quality assessment, conservative KPI preview, and a manually entered productivity calculator. The original MVP features above are the roadmap, not all implemented. The CSV has additional edge cases documented in `docs/DATA_QUALITY_CASES.md`. The sample is at `sample_data/synthetic_transactions.csv`. Run `pip install -r requirements.txt` then `streamlit run app.py` from the repository root. Run tests with `python -m pytest -q`. Claude API, persistence and column mapping are not implemented. Subsequent prototype additions below include cleaning review, chart filters and PDF reporting; those features still need issue-by-issue hardening.
+
+## Cleaning and financial explorer update
+New pages: **Review and clean data** and **Interactive financial explorer**. The cleaning page offers opt-in safe normalization proposals, one-cell manual corrections, explicit analysis exclusions, reviewed CSV download and an audit-log download. Original session data remains unchanged. The explorer provides category/date filters, monthly income/expense charts, expense breakdown, transaction volume, and a clearly hypothetical expense-reduction what-if case. Unresolved flagged rows are excluded from all metrics. Run `python -m pytest -q` for edge-case regression tests. These additions are a prototype, not a complete financial accounting system.
+
+## PDF reporting and Codex continuation
+A new **Export financial PDF report** page generates a deterministic PDF containing UGX KPIs, monthly figures, top expense categories, data-quality/exclusion notes, and optional user-reviewed narrative. Reports use the full eligible dataset, **not the interactive explorer's current category/date filters**; aligning report filters with the explorer is a tracked next improvement. `CODEX_MASTER_PROMPT.md` provides a unified instruction for Codex to continue improving the existing project. Run `python -m pytest -q` before each major change.

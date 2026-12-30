@@ -8,9 +8,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** None
 **Description:** Create app.py, src/, pages/, tests/, docs/, sample_data/, requirements.txt, .gitignore and .env.example.
 **Acceptance criteria:** App launches locally; README setup works; secrets ignored.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local)
+- [x] Update documentation (local)
+
+**Publication status:** Source tree and CI run pending on GitHub; see [foundation verification](docs/ISSUE_1_VERIFICATION.md).
 
 ## Issue #2: Create synthetic data and data dictionary
 **Labels:** `phase:foundation`, `priority:P0`

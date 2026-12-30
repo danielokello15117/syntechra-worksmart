@@ -1,0 +1,18 @@
+# Codex master implementation prompt: SYNTECHRA WorkSmart
+
+You are working in the existing `worksmart/` repository. **Improve the existing code in place; do not replace the project, delete user data, or rewrite working features unnecessarily.** First inspect README.md, GITHUB_ISSUES.md, `src/`, `pages/`, `tests/`, and `docs/DATA_QUALITY_CASES.md`. Run `python -m pytest -q` before changes and record the baseline.
+
+Goal: deliver a production-oriented, local-first Streamlit MVP for UGX financial data quality, non-destructive cleaning, dashboarding, productivity tracking, and PDF reporting, with optional Claude narratives. Preserve the current user workflow and build incrementally. Do not claim commercial readiness or measured time savings without evidence.
+
+Requirements:
+1. Fix correctness and UX issues first: all required column mapping, robust CSV/XLSX sheet selection and upload limits, dataset-switch state resets, consistent navigation, date filters, and correct handling of empty/missing-column datasets.
+2. Make cleaning review safe: original immutable; proposals opt-in; manually editable cells; row exclusions distinct from deletion; correction audit trail; show before/after; require explicit review for duplicate IDs, reversals, mixed currencies, ambiguous dates and missing values; never silently invent missing amounts.
+3. Enforce one shared validated analysis dataset for dashboard and PDF. Treat amount as nonnegative magnitude and type as income/expense. Exclude unresolved invalid rows. No silent mixed-currency totals. Show issue counts and excluded record counts everywhere. Financial figures are computed by Python, not AI.
+4. Keep interactive Plotly monthly income/expense, category spending, volume, date/category filters, and a labeled hypothetical expense-reduction scenario. Add tests that compare plotted data with calculated totals.
+5. Maintain ReportLab PDF export with title, period, UGX KPI table, monthly breakdown, top expense categories, quality notes, exclusion counts, methodology, page numbers, optional explicitly reviewed narrative, and disclaimers. Ensure PDF totals reconcile with dashboard filters. Do not silently include excluded rows. Test extracted PDF text with pypdf. Use safe text escaping, bounded inputs, and multi-page layouts.
+6. Expand pytest coverage for every documented synthetic defect, mixed currency, invalid/ambiguous dates, duplicates, whitespace, unsupported type, negative/zero/fractional/comma-formatted amounts, missing columns, empty data, stale edits, audit history, unchanged original, filtering, PDF pagination, Unicode text and API failures. Add deterministic fixtures and CI via GitHub Actions.
+7. Optional Claude integration must be isolated behind a feature flag, with environment secrets, explicit user opt-in, aggregate-only payloads by default, robust errors, prompt-injection precautions, and user review of narratives. Never require an API key for non-AI features.
+8. Add SQLite persistence only after defining local data retention/deletion and separating user data; do not introduce accounts or cloud deployment by default.
+9. Update README and docs for Windows 11 PowerShell, setup, dependencies, running tests, privacy, limitations, sample data dictionary, and screenshots. Use a modular structure and type hints where helpful.
+
+Execution process: implement in small coherent commits/PR-sized steps, run tests after each, and fix failures before proceeding. At completion provide a change summary, files modified, exact local run commands, test results, known limitations, and a checklist mapping requirements to evidence. Ask for input only when a decision is genuinely consequential or impossible to infer. Never fabricate user pilot results.
