@@ -34,9 +34,16 @@ def wait_for_server():
 
 
 def assert_layout(page, width, columns_per_row):
-    page.wait_for_function("""() =>
-      document.querySelectorAll('[data-testid="stMetric"]').length === 4 &&
-      document.querySelectorAll('.js-plotly-plot .main-svg').length >= 4""")
+    # Streamlit briefly retains hidden Plotly nodes after navigation/reruns.
+    # Wait for the four actually rendered charts, not stale zero-width nodes.
+    page.wait_for_function("""() => {
+      const charts = [...document.querySelectorAll('.js-plotly-plot')].filter(
+        x => x.getBoundingClientRect().width > 0 &&
+             x.getBoundingClientRect().height > 0 &&
+             getComputedStyle(x).visibility !== 'hidden');
+      return document.querySelectorAll('[data-testid="stMetric"]').length === 4 &&
+             charts.length === 4 && charts.every(x => x.querySelector('.main-svg'));
+    }""")
     dimensions = page.evaluate("""() => {
       const rect = node => {
         const r = node.getBoundingClientRect();
@@ -44,7 +51,10 @@ def assert_layout(page, width, columns_per_row):
       };
       const main = document.querySelector('[data-testid="stMain"]');
       const metrics = [...document.querySelectorAll('[data-testid="stMetric"]')];
-      const charts = [...document.querySelectorAll('.js-plotly-plot')];
+      const charts = [...document.querySelectorAll('.js-plotly-plot')].filter(
+        x => x.getBoundingClientRect().width > 0 &&
+             x.getBoundingClientRect().height > 0 &&
+             getComputedStyle(x).visibility !== 'hidden');
       return {viewport:innerWidth,main:rect(main),
         scroll:main.scrollWidth,client:main.clientWidth,
         body:document.documentElement.scrollWidth,
@@ -53,6 +63,7 @@ def assert_layout(page, width, columns_per_row):
     assert dimensions["viewport"] == width, dimensions
     assert dimensions["body"] <= width + 2, dimensions
     assert dimensions["scroll"] <= dimensions["client"] + 2, dimensions
+    assert len(dimensions["charts"]) == 4, dimensions
     for box in dimensions["metrics"] + dimensions["charts"]:
         assert box["width"] > 0 and box["left"] >= -2 and box["right"] <= width + 2, dimensions
     first_top = dimensions["metrics"][0]["top"]
