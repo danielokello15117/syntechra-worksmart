@@ -11,11 +11,11 @@ from src.analytics import totals
 NAVY=colors.HexColor('#142D46')
 TEAL=colors.HexColor('#087F83')
 
-def generate_report(view, *, title='Financial Activity Report', period='Selected period', issue_count=0, excluded_count=0, narrative=None):
+def generate_report(view, *, title='Financial Activity Report', period='Selected period', issue_count=0, excluded_count=0, flagged_count=None, excluded_union=None, filtered_out=0, narrative=None):
     """Accept only a filtered, validated financial_view DataFrame; return PDF bytes."""
     required={'transaction_type','amount_ugx','month','category','currency'}
     if not required.issubset(view.columns): raise ValueError('Report requires validated financial_view data')
-    if not view.empty and (set(view['currency'].dropna())!={'UGX'} or view['amount_ugx'].isna().any()):
+    if not view.empty and (set(view['currency'].dropna())!={'UGX'} or view['amount_ugx'].isna().any() or not set(view['transaction_type']).issubset({'income','expense'}) or (view['amount_ugx']<0).any()):
         raise ValueError('Only complete UGX records can be reported')
     buf=BytesIO()
     doc=SimpleDocTemplate(buf,pagesize=A4,rightMargin=44,leftMargin=44,topMargin=45,bottomMargin=45)
@@ -44,6 +44,8 @@ def generate_report(view, *, title='Financial Activity Report', period='Selected
         else: story.append(_table([['Category','Expenses (UGX)']]+[[str(k),f'{v:,.0f}'] for k,v in expense.items()],[255,255]))
     story.append(Paragraph('Data quality and methodology',styles['SectionX']))
     story.append(Paragraph(f'Unresolved issue entries: {int(issue_count)}. Explicitly excluded rows: {int(excluded_count)}. All flagged or excluded rows are omitted from these totals. Income and expenses are positive transaction magnitudes; net movement equals income minus expenses. No currency conversion is performed.',styles['SmallX']))
+    if flagged_count is not None:
+        story.append(Paragraph(f'Flagged rows: {int(flagged_count)}. Total unique omitted: {int(excluded_union or 0)}. Eligible rows outside filters: {int(filtered_out)}.',styles['SmallX']))
     if narrative:
         story.append(Paragraph('User-reviewed narrative (not independently verified)',styles['SectionX']))
         for line in str(narrative).splitlines():

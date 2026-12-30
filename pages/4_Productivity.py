@@ -1,13 +1,33 @@
+from datetime import date
+import pandas as pd
 import streamlit as st
-st.title('Productivity tracker')
-st.caption('Enter observed durations; do not estimate impact as an established result.')
-with st.form('tracker'):
-    task=st.text_input('Task name',value='Prepare monthly report')
-    manual=st.number_input('Manual duration (minutes)',min_value=0.0,value=60.0,step=1.0)
-    assisted=st.number_input('WorkSmart duration (minutes)',min_value=0.0,value=20.0,step=1.0)
-    submitted=st.form_submit_button('Calculate')
+from src.productivity import calculate_timing
+st.title("Productivity tracker")
+st.caption("Record real observed task durations. No timings are automatically inferred.")
+with st.form("tracker"):
+    task=st.text_input("Task name",max_chars=120)
+    day=st.date_input("Task date",value=date.today())
+    manual=st.number_input("Manual duration (minutes)",min_value=0.0,value=0.0,step=1.0)
+    assisted=st.number_input("WorkSmart duration (minutes)",min_value=0.0,value=0.0,step=1.0)
+    notes=st.text_area("Notes (optional)",max_chars=500)
+    confirmed=st.checkbox("These are observed durations")
+    submitted=st.form_submit_button("Record and calculate")
 if submitted:
-    delta=manual-assisted
-    st.metric('Time saved (minutes)',f'{delta:.1f}')
-    st.metric('Time reduction',f'{delta/manual*100:.1f}%' if manual>0 else 'N/A')
-    st.caption('Illustrative calculation from entered durations; values are not automatically measured or saved.')
+    if not task.strip() or not confirmed:
+        st.error("Enter a task name and confirm these durations were observed.")
+    else:
+        timing=calculate_timing(manual,assisted)
+        st.session_state.setdefault("timings",[]).append({"task":task.strip(),"date":day.isoformat(),"notes":notes,**timing})
+records=st.session_state.get("timings",[])
+if records:
+    latest=records[-1]
+    left,right=st.columns(2)
+    left.metric("Time difference (minutes)",f'{latest["difference_minutes"]:.1f}')
+    right.metric("Time reduction",f'{latest["reduction_pct"]:.1f}%' if latest["reduction_pct"] is not None else "N/A")
+    frame=pd.DataFrame(records)
+    st.dataframe(frame,use_container_width=True)
+    st.download_button("Download observed task log",frame.to_csv(index=False),file_name="task_timings.csv",mime="text/csv")
+    if st.button("Clear session timing log"):
+        st.session_state["timings"]=[]
+        st.rerun()
+st.caption("Session-only record; download a copy before closing or refreshing the session.")
