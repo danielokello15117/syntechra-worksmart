@@ -34,17 +34,9 @@ def wait_for_server():
 
 
 def assert_layout(page, width, columns_per_row):
-    # Streamlit briefly retains hidden Plotly nodes after navigation/reruns.
-    # Wait for the four actually rendered charts, not stale zero-width nodes.
-    page.wait_for_function("""() => {
-      const charts = [...document.querySelectorAll('.js-plotly-plot')].filter(
-        x => x.getBoundingClientRect().width > 0 &&
-             x.getBoundingClientRect().height > 0 &&
-             getComputedStyle(x).visibility !== 'hidden');
-      return document.querySelectorAll('[data-testid="stMetric"]').length === 4 &&
-             charts.length === 4 && charts.every(x => x.querySelector('.main-svg'));
-    }""")
-    dimensions = page.evaluate("""() => {
+    # Streamlit can briefly retain hidden chart nodes and detach old nodes
+    # while rerunning. Capture only a complete rendered snapshot, atomically.
+    dimensions = page.wait_for_function("""() => {
       const rect = node => {
         const r = node.getBoundingClientRect();
         return {left:r.left,right:r.right,top:r.top,width:r.width};
@@ -55,11 +47,17 @@ def assert_layout(page, width, columns_per_row):
         x => x.getBoundingClientRect().width > 0 &&
              x.getBoundingClientRect().height > 0 &&
              getComputedStyle(x).visibility !== 'hidden');
+      const values = [...document.querySelectorAll('[data-testid="stMetricValue"]')]
+        .map(x => x.innerText);
+      if (!main || metrics.length !== 4 || charts.length !== 4 ||
+          !charts.every(x => x.querySelector('.main-svg')) ||
+          JSON.stringify(values) !== JSON.stringify(["93,240,000", "119,989,000", "-26,749,000", "278"]))
+        return false;
       return {viewport:innerWidth,main:rect(main),
         scroll:main.scrollWidth,client:main.clientWidth,
         body:document.documentElement.scrollWidth,
-        metrics:metrics.map(rect),charts:charts.map(rect)};
-    }""")
+        metrics:metrics.map(rect),charts:charts.map(rect),values};
+    }""", timeout=60_000).json_value()
     assert dimensions["viewport"] == width, dimensions
     assert dimensions["body"] <= width + 2, dimensions
     assert dimensions["scroll"] <= dimensions["client"] + 2, dimensions
@@ -71,8 +69,7 @@ def assert_layout(page, width, columns_per_row):
     if width <= 900:
         for previous, chart in zip(dimensions["charts"], dimensions["charts"][1:]):
             assert chart["top"] > previous["top"], dimensions
-    actual = page.get_by_test_id("stMetricValue").all_inner_texts()
-    assert actual == EXPECTED, actual
+    assert dimensions["values"] == EXPECTED, dimensions
     assert page.get_by_test_id("stException").count() == 0
 
 
