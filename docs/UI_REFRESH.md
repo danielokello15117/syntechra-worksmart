@@ -30,3 +30,25 @@ Manual browser checks: at desktop and mobile widths, open Home, load the bundled
 sample, navigate to Financial dashboard, confirm metrics and charts, apply/reset
 filters, visit the remaining pages, and generate a PDF. Public hosting should
 keep Claude disabled unless access and costs are explicitly controlled.
+
+## v4.1 mobile maintenance
+
+The native sidebar starts in automatic mode (collapsed on narrow screens).
+At widths up to 900 px, chart and form columns stack, with a two-column KPI
+grid; below 360 px the KPI cards use one column. Phone controls have 44 px
+minimum tap targets. Transaction tables retain their own native scrolling.
+
+The GitHub Actions workflow uses checkout v5 and setup-python v6, both on
+Node.js 24, and does not persist checkout credentials. The Python 3.11/3.12
+matrix is unchanged. A separate Chromium job installs the browser and runs
+`python tests/mobile_browser_smoke.py` on a temporary local Streamlit server.
+It checks 320, 390, 768 and 1440 px viewports for horizontal page overflow,
+KPI layout and values, chart layout, category apply/reset, native navigation
+and PDF generation. It never calls Claude or uses real user data.
+
+Run the browser test locally with:
+```bash
+python -m pip install 'playwright>=1.51,<2'
+python -m playwright install chromium
+python tests/mobile_browser_smoke.py
+```

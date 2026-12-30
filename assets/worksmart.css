@@ -75,14 +75,42 @@
   font-size: .9rem; line-height: 1.55; color: #313653; overflow-wrap: anywhere;
 }
 .ws-summary strong { color: #283052; }
-@media(max-width: 850px) {
-  [data-testid="stMainBlockContainer"] { padding: 2.65rem 1.25rem 2rem; }
+/* Keep all native Streamlit controls and the sidebar available at small sizes.
+   Give Plotly full-width containers instead of squeezing charts side by side. */
+[data-testid="stMainBlockContainer"], [data-testid="stColumn"],
+[data-testid="stPlotlyChart"] { min-width: 0; }
+[data-testid="stCaptionContainer"] p { overflow-wrap: anywhere; }
+@media(max-width: 900px) {
+  [data-testid="stMainBlockContainer"] { padding: 3rem 1.25rem 2rem; }
   [data-testid="stMetric"] { padding: .8rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap; gap: .75rem;
+  }
+  [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100% !important; width: 100% !important; min-width: 0 !important;
+  }
+  [data-testid="stMainBlockContainer"] .st-key-overview_metrics [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 calc((100% - .75rem) / 2) !important;
+    width: calc((100% - .75rem) / 2) !important;
+  }
 }
 @media(max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding: 3rem .95rem 2rem; }
-  .ws-hero { padding: 1.25rem; }
-  [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
-  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0; }
+  [data-testid="stMainBlockContainer"] { padding: 3.25rem .85rem 2rem; }
+  .ws-hero { padding: 1.15rem; }
+  [data-testid="stHeading"] h1 { overflow-wrap: anywhere; }
+  [data-testid="stMetric"] { min-height: 98px; padding: .75rem .65rem; }
+  [data-testid="stMetricValue"] { font-size: clamp(1.13rem, 4.5vw, 1.4rem); }
+  [data-testid="stMetricLabel"] { white-space: normal; }
+  [data-testid="stButton"] button, [data-testid="stDownloadButton"] button,
+  [data-testid="stFormSubmitButton"] button,
+  [data-testid="stSidebar"] [data-testid="stPageLink"] a { min-height: 44px; }
+  [data-testid="stMainBlockContainer"] [data-testid="stFileUploaderDropzone"] {
+    flex-wrap: wrap;
+  }
+}
+@media(max-width: 359px) {
+  [data-testid="stMainBlockContainer"] .st-key-overview_metrics [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100% !important; width: 100% !important;
+  }
   [data-testid="stMetricValue"] { font-size: 1.4rem; }
 }
