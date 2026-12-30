@@ -12,6 +12,9 @@ def suggest(df):
             candidate=CANONICAL.get(str(cat).strip().casefold())
             if candidate:
                 proposals.append({'row_index':idx,'csv_line':idx+2,'field':'category','old':str(cat),'new':candidate,'reason':'Normalize category case/whitespace'})
+        typ=row.get('transaction_type')
+        if pd.notna(typ) and str(typ).strip().lower() in {'income','expense'} and str(typ)!=str(typ).strip().lower():
+            proposals.append({'row_index':idx,'csv_line':idx+2,'field':'transaction_type','old':str(typ),'new':str(typ).strip().lower(),'reason':'Normalize type case/whitespace'})
         currency=row.get('currency')
         if pd.notna(currency) and str(currency).strip().upper()=='UGX' and str(currency)!='UGX':
             proposals.append({'row_index':idx,'csv_line':idx+2,'field':'currency','old':str(currency),'new':'UGX','reason':'Normalize currency case/whitespace'})
@@ -32,10 +35,10 @@ def apply_changes(original, changes):
         audit.append({'csv_line':idx+2,'field':col,'old':old,'new':str(new)})
     return result,pd.DataFrame(audit,columns=['csv_line','field','old','new'])
 
-def analysis_rows(df,excluded=()):
+def analysis_rows(df,excluded=(),expected_year=2026):
     """Rows with any unresolved quality issue are omitted, as are explicitly excluded rows."""
     if any(col not in df.columns for col in REQUIRED):
         return df.iloc[0:0].copy()
-    issues=assess(df)
+    issues=assess(df,expected_year)
     bad=set(pd.to_numeric(issues['csv_row'],errors='coerce').dropna().astype(int)) | {i+2 for i in excluded}
-    return df.loc[[i+2 not in bad for i in range(len(df))]].copy()
+    return df.iloc[[i for i in range(len(df)) if i+2 not in bad]].copy()
