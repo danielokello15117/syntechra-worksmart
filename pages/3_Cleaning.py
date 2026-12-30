@@ -1,10 +1,11 @@
 import pandas as pd
 import streamlit as st
+from src.ui_components import page_heading
 from src.cleaning import suggest,apply_changes
 from src.quality import assess
 from src.ingestion import export_xlsx
 from src.workflow import invalidate_review
-st.title('Review and clean data')
+page_heading("Review and clean data", "Approve changes explicitly or exclude records without deleting them.")
 if 'df' not in st.session_state: st.info('Load a dataset first.'); st.stop()
 if 'working' not in st.session_state: st.session_state.working=st.session_state.df.copy(deep=True)
 if 'audit' not in st.session_state: st.session_state.audit=[]
