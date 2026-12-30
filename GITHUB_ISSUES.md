@@ -12,7 +12,7 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 - [x] Add tests or verification evidence (local)
 - [x] Update documentation (local)
 
-**Publication status:** Source tree and CI run pending on GitHub; see [foundation verification](docs/ISSUE_1_VERIFICATION.md).
+**Publication status:** Source tree and CI verified on public GitHub main at commit `78ec44f`; see [foundation verification](docs/ISSUE_1_VERIFICATION.md).
 
 ## Issue #2: Create synthetic data and data dictionary
 **Labels:** `phase:foundation`, `priority:P0`
@@ -20,9 +20,11 @@ Create these issues in order. Milestones: M1 Foundation & workflow (1–7); M2 D
 **Depends on:** None
 **Description:** Provide reproducible UGX sample transactions with documented defects and expected test cases.
 **Acceptance criteria:** CSV has 300 rows, contains missing dates, invalid amounts, duplicate IDs and inconsistent categories; no real personal data.
-- [ ] Implement
-- [ ] Add tests or verification evidence
-- [ ] Update documentation
+- [x] Implement (local)
+- [x] Add tests or verification evidence (local)
+- [x] Update documentation (local)
+
+**Publication status:** Local acceptance verified; source update and GitHub CI pending. See [Issue 2 verification](docs/ISSUE_2_VERIFICATION.md).
 
 ## Issue #3: Upload and preview CSV/XLSX
 **Labels:** `phase:ingestion`, `priority:P0`
