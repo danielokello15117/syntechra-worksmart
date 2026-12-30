@@ -1,9 +1,9 @@
 from datetime import date
 import pandas as pd
 import streamlit as st
+from src.ui_components import page_heading
 from src.productivity import calculate_timing
-st.title("Productivity tracker")
-st.caption("Record real observed task durations. No timings are automatically inferred.")
+page_heading("Productivity tracker", "Record real observed task durations. No timings are automatically inferred.")
 with st.form("tracker"):
     task=st.text_input("Task name",max_chars=120)
     day=st.date_input("Task date",value=date.today())
