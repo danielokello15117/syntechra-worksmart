@@ -20,7 +20,7 @@ proposals=suggest(work)
 st.subheader('Suggested safe normalizations')
 st.caption('Suggestions are never applied automatically. Select the ones you approve.')
 if not proposals.empty:
-    edited=st.data_editor(proposals.assign(approve=False),disabled=['row_index','csv_line','field','old','new','reason'],hide_index=True,use_container_width=True,key=f'suggestion_editor-{revision}-{review}')
+    edited=st.data_editor(proposals.assign(approve=False),disabled=['row_index','csv_line','field','old','new','reason'],hide_index=True,width="stretch",key=f'suggestion_editor-{revision}-{review}')
     if st.button('Apply approved suggestions'):
         selected=edited[edited['approve']==True]
         changes=[(int(r.row_index),r.field,r.old,r.new) for r in selected.itertuples()]
@@ -64,7 +64,7 @@ if new_exclusions != st.session_state.excluded:
     invalidate_review(st.session_state)
     st.rerun()
 st.subheader('Review results')
-st.dataframe(issues,use_container_width=True)
+st.dataframe(issues,width="stretch")
 st.download_button('Download reviewed dataset (CSV)',work.to_csv(index=False).encode('utf-8'),file_name='reviewed_transactions.csv',mime='text/csv')
 st.download_button('Download reviewed dataset (XLSX)',export_xlsx(work),file_name='reviewed_transactions.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 st.download_button('Download unresolved issue log',issues.to_csv(index=False),file_name='quality_issues.csv',mime='text/csv')

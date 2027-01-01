@@ -12,3 +12,6 @@ backgroundColor = "#F4F6FA"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#182743"
 font = "sans serif"
+
+[client]
+showErrorDetails = "none"
