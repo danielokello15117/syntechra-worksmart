@@ -206,3 +206,30 @@
 .ws-status { margin-top: .25rem; }
 .ws-status-footer { margin-top: .55rem; padding-top: .4rem; border-top: 1px solid #405570; color: #b7c6dd; font-size: .71rem; }
 .st-key-ws_signin { max-width: 35rem; width: 100%; background: #fff; border-radius: 13px; }
+
+/* Sidebar geometry hotfix: Streamlit's Markdown container reserves 16px less
+   height for custom HTML. Reset only WorkSmart block wrappers, not native
+   Markdown text, so selected and hovered links cannot cover headings. */
+[data-testid="stMarkdownContainer"]:has(> :is(.ws-nav-label,.ws-brand,.ws-status,.ws-hero,.ws-summary)) {
+  margin-bottom: 0 !important;
+  min-width: 0;
+}
+[data-testid="stSidebar"] .ws-nav-label {
+  display: block;
+  margin: 0;
+  padding: .45rem .15rem .15rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  transform: none !important;
+  box-shadow: none;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:focus-visible {
+  outline-offset: -3px;
+}
