@@ -44,4 +44,4 @@ def sidebar_status():
     else:
         message = '<strong>No dataset loaded</strong><br>Upload a file or try the fictional sample.'
     st.markdown(f'<div class="ws-status">{message}</div>', unsafe_allow_html=True)
-    st.caption("Fellowship demonstration · Use synthetic data only.")
+    st.caption("Session workspace · No financial records stored in the account database.")

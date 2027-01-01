@@ -86,6 +86,10 @@ def run_viewport(browser, width, height, columns_per_row):
         # Auto sidebar should not cover the phone's first-run content.
         if width <= 640:
             page.get_by_role("button", name="Expand sidebar").wait_for()
+            page.get_by_role("button", name="Workspace menu").wait_for()
+            page.get_by_role("button", name="Workspace menu").click()
+            page.get_by_role("link", name="Account access", exact=True).last.wait_for()
+            page.get_by_role("button", name="Workspace menu").click()
         page.get_by_role("button", name="Load bundled synthetic sample").click()
         page.get_by_text(EXPECTED[0], exact=True).wait_for()
         assert_layout(page, width, columns_per_row)
@@ -98,11 +102,17 @@ def run_viewport(browser, width, height, columns_per_row):
         page.get_by_role("button", name="Reset filters").click()
         expect(page.get_by_test_id("stMetricValue").nth(1)).to_have_text(EXPECTED[1], timeout=60_000)
         assert_layout(page, width, columns_per_row)
+        # Verify native navigation and all primary pages after the sample loads.
+        # The compact menu remains accessible when the sidebar is collapsed.
+        if width >= 1001:
+            page.get_by_role("button", name="Collapse sidebar").click()
+            page.get_by_role("button", name="Workspace menu").wait_for()
+            page.get_by_role("button", name="Expand sidebar").click()
         # Verify the native navigation opens on a phone and PDF still works.
         expand = page.get_by_role("button", name="Expand sidebar")
         if expand.is_visible():
             expand.click()
-        page.get_by_role("link", name="PDF report", exact=True).click()
+        page.get_by_test_id("stSidebar").get_by_role("link", name="PDF report", exact=True).click()
         page.get_by_role("heading", name="Export financial PDF report").wait_for()
         collapse = page.get_by_role("button", name="Collapse sidebar")
         if width <= 640 and collapse.is_visible():

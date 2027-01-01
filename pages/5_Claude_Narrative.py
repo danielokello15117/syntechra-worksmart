@@ -1,6 +1,7 @@
 import time
 import streamlit as st
 from src.ui_components import page_heading
+from src.ui_access import private_upload_allowed
 from src.ui_analysis import active_analysis, show_metrics
 from src.claude import ClaudeConfig, ClaudeError, build_payload, deterministic_summary, generate_narrative, review_warnings
 page_heading("Claude narrative", "Free rule-based summary and optional Claude integration.")
@@ -12,6 +13,9 @@ st.write(deterministic_summary(payload))
 with st.expander("Preview the exact aggregate-only API payload"):
     st.json(payload)
 st.subheader("Optional Claude-generated narrative")
+if private_upload_allowed() or st.session_state.get("ws_principal"):
+    st.info("External AI is disabled in trial workspaces to prevent sending financial aggregates to third parties. The free deterministic summary remains available.")
+    st.stop()
 config = ClaudeConfig.from_env()
 if not config.ready:
     st.info("Claude is disabled or not configured on this server. All non-AI functionality, including PDF reporting, remains available.")

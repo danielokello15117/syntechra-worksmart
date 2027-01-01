@@ -195,3 +195,15 @@ overview on Home, interactive financial charts, a recent-transaction table and
 free rule-based insights. All existing data review, filtering, PDF and optional
 Claude features are retained. See [UI refresh design notes](docs/UI_REFRESH.md)
 for design references and verification instructions.
+
+## v5 enterprise trial preview
+
+The original financial workflow stays intact. The public sample remains available;
+trial credentials gate uploads, and a separate admin control plane manages 30-day
+accounts, access changes, feature visits and structured feedback without receiving
+users' financial files. The trial system requires a durable PostgreSQL connection.
+
+See [Trial deployment and privacy limitations](docs/TRIAL_DEPLOYMENT.md) for
+free-tier PostgreSQL configuration, activation and verification. For now, use
+fictional data only: server-side Streamlit processing is not zero-knowledge or
+independently security audited.

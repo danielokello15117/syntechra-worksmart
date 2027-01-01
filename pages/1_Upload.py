@@ -3,14 +3,19 @@ import streamlit as st
 from src.ingestion import IngestionError, read_upload, sheet_names, default_mapping, map_fields, FIELDS
 from src.quality import REQUIRED
 from src.workflow import activate_dataset
+from src.ui_access import private_upload_allowed
 from src.ui_components import load_demo, page_heading
 
 page_heading("Upload & map transactions", "CSV or XLSX • 10 MB maximum • 50,000 records • Original bytes remain unchanged.")
-st.warning("For the hosted demonstration, use fictional or non-sensitive data only. Uploaded files are processed on the server; no durable retention is promised.")
+st.info("The public demo uses fictional data. Authorized trial users can test uploads in a session-only workspace. Do not use confidential data without organizational approval of the server-side processing environment.")
 if st.button("Load bundled synthetic sample", type="primary"):
     load_demo()
     st.success("Loaded 300 fictional transactions.")
-upload = st.file_uploader("Choose a transaction file", type=["csv", "xlsx"])
+upload = None
+if private_upload_allowed():
+    upload = st.file_uploader("Choose a transaction file", type=["csv", "xlsx"])
+else:
+    st.caption("Sign in to an active trial account to upload a file. The sample remains available.")
 if upload is not None:
     try:
         raw = upload.getvalue()
@@ -34,7 +39,7 @@ if upload is not None:
             year_check = st.checkbox("Restrict transactions to a reporting year", value=False)
             year = st.number_input("Reporting year (if enabled)", 1900, 2200, 2026, step=1)
             submit = st.form_submit_button("Confirm mapping and load dataset", type="primary")
-        if submit:
+        if submit and private_upload_allowed():
             frame = map_fields(source, mapping)
             activate_dataset(st.session_state, frame, raw=raw, name=upload.name, expected_year=int(year) if year_check else None)
             st.success(f"Loaded {len(frame):,} mapped records. Previous analysis state was cleared.")
