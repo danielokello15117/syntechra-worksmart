@@ -81,14 +81,15 @@ def test_admin_access_metadata_only_and_review_allowlist(control):
     store.visit(a, "Dashboard")
     store.visit(a, "Dashboard")
     store.visit(b, "Upload")
+    store.visit(a, "Settings")
     store.review(a, 5, "Reporting")
     accounts, usage, audit = store.overview(admin)
     index = {x["username"]: x for x in accounts}
-    assert index["customer-a"]["visits"] == 2
+    assert index["customer-a"]["visits"] == 3
     assert index["customer-b"]["visits"] == 1
     assert index["customer-a"]["rating"] == 5 and index["customer-b"]["rating"] is None
     assert all("password_hash" not in row for row in accounts)
-    assert {row["page"] for row in usage} == {"Dashboard", "Upload"}
+    assert {row["page"] for row in usage} == {"Dashboard", "Upload", "Settings"}
     assert len(audit) == 2
     assert b"CONFIDENTIAL" not in path.read_bytes()
     assert NEW_PASSWORD.encode() not in path.read_bytes()
@@ -218,3 +219,12 @@ def test_trial_login_ui_and_upload_permission(monkeypatch, tmp_path):
     store.manage(admin, user.user_id, "revoke")
     upload.run()
     assert not upload.get("file_uploader")
+
+
+def test_database_failure_category_does_not_disclose_secrets():
+    from src.ui_access import database_failure_category
+    assert database_failure_category(AccessError("Set a bootstrap administrator username and a password of at least 16 characters.")) == "bootstrap_admin_configuration"
+    assert database_failure_category(RuntimeError("password authentication failed for private-user: super-secret")) == "database_authentication"
+    assert database_failure_category(RuntimeError("SSL certificate verify failed for private-host")) == "database_tls"
+    assert database_failure_category(RuntimeError("could not translate host private-host")) == "database_connectivity"
+    assert database_failure_category(RuntimeError("password=secret@hostname")) == "database_initialization"
