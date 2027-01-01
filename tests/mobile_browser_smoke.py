@@ -88,7 +88,15 @@ def assert_sidebar_geometry(page, *, hover=False):
     """Regression for headings hidden by the first active/hovered nav row."""
     sidebar = page.get_by_test_id("stSidebar")
     labels = sidebar.locator(".ws-nav-label")
+    expect(sidebar).to_have_attribute("data-collapsed", "false")
     expect(labels.first).to_be_visible()
+    # Check the expanded sidebar rather than a partially collapsed frame.
+    # CSS disables native width animation so the minimum must be immediately
+    # usable on opening, including the narrowest supported phone viewport.
+    page.wait_for_function("""() => {
+      const sidebar=document.querySelector('[data-testid="stSidebar"][data-collapsed="false"]');
+      return sidebar && sidebar.getBoundingClientRect().width >= Math.min(240, innerWidth * .9) - 1;
+    }""")
     # Check all groups, including headings at the end of the scrollable sidebar.
     rows = sidebar.locator(".ws-nav-label, [data-testid=stPageLink] a")
     boxes = rows.evaluate_all("""nodes => nodes.map(node => {
@@ -98,7 +106,7 @@ def assert_sidebar_geometry(page, *, hover=False):
     # Layout measurements are independent of whether a row is currently scrolled off screen.
     assert len(boxes) >= 2, boxes
     for item in boxes:
-        assert item["height"] > 0 and item["width"] > 0, boxes
+        assert item["height"] > 0 and item["width"] >= 140, boxes
     for before, after in zip(boxes, boxes[1:]):
         assert before["bottom"] <= after["top"] + 1, (before, after)
     # A paint-only overlay can leave geometry unchanged: make the heading visible
