@@ -7,10 +7,10 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#5547C9"
-backgroundColor = "#F4F6FA"
+primaryColor = "#1F62BC"
+backgroundColor = "#F2F5F9"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#182743"
+textColor = "#172C49"
 font = "sans serif"
 
 [client]
