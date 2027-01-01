@@ -112,6 +112,7 @@ def record_visit(store, account, path):
 def access_page():
     from src.ui_components import page_heading
     page_heading("Account access", "Sign in with the 30-day credentials issued by SYNTECHRA.")
+    st.caption("Trial accounts record sign-ins, feature visits, active days and optional structured reviews. Financial files are processed in server session memory, never stored in the account database.")
     store, account = account_context()
     if account:
         st.write(f"Signed in as **{account['username']}**")
@@ -192,6 +193,7 @@ def admin_page():
     counts[2].metric("Expired / revoked", sum(a["status"] != "Active" for a in accounts))
     counts[3].metric("Page visits", sum(a["visits"] for a in accounts))
     st.caption("Visits count page transitions, not financial activity or time spent. All dates use UTC.")
+    st.button("Refresh account metrics", key="refresh_metrics")
     st.subheader("Issue a 30-day trial")
     with st.form("issue_trial", clear_on_submit=True):
         username = st.text_input("New username", max_chars=40)
@@ -202,6 +204,7 @@ def admin_page():
             st.success("Trial created. Copy the temporary password now; it is not stored in plaintext.")
             st.code(password)
             # Intentional one-render display only, never retained in session state.
+            accounts, usage, audit = store.overview(principal)
         except AccessError as exc:
             st.error(str(exc))
         except Exception:

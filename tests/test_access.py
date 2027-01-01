@@ -151,28 +151,37 @@ def test_postgres_control_plane_if_configured(monkeypatch):
     url = os.environ.get("WORKSMART_TEST_POSTGRES_URL")
     if not url:
         pytest.skip("Disposable PostgreSQL integration service not configured")
+    from urllib.parse import urlparse
+    from uuid import uuid4
     import psycopg
+    assert urlparse(url).hostname in {"localhost", "127.0.0.1"}, "Integration test requires a disposable localhost database"
     original_connect = psycopg.connect
+    schema = "ws_test_" + uuid4().hex
+    with original_connect(url) as conn:
+        conn.execute(f"CREATE SCHEMA {schema}")
     def local_test_connect(*args, **kwargs):
         assert kwargs["sslmode"] == "verify-full" and kwargs["sslrootcert"] == "system"
         kwargs["sslmode"] = "disable"  # Only this disposable CI localhost service.
         kwargs.pop("sslrootcert")
+        kwargs["options"] = "-c search_path=" + schema
         return original_connect(*args, **kwargs)
     monkeypatch.setattr(psycopg, "connect", local_test_connect)
-    with original_connect(url) as conn:
-        conn.execute("DROP TABLE IF EXISTS ws_access_audit,ws_reviews,ws_usage,ws_accounts CASCADE")
-    store = Store(url=url)
-    store.initialize("test-owner", ADMIN_PASSWORD)
-    admin = store.authenticate("test-owner", ADMIN_PASSWORD)
-    user = trial(store, admin, "postgres-trial")
-    store.visit(user, "Dashboard")
-    store.review(user, 4, "Ease of use")
-    accounts, usage, audit = store.overview(admin)
-    assert accounts[0]["rating"] == 4 and usage[0]["visits"] == 1
-    assert audit[0]["action"] == "issue"
-    store.manage(admin, user.user_id, "revoke")
-    with pytest.raises(AccessError):
-        store.check(user)
+    try:
+        store = Store(url=url)
+        store.initialize("test-owner", ADMIN_PASSWORD)
+        admin = store.authenticate("test-owner", ADMIN_PASSWORD)
+        user = trial(store, admin, "postgres-trial")
+        store.visit(user, "Dashboard")
+        store.review(user, 4, "Ease of use")
+        accounts, usage, audit = store.overview(admin)
+        assert accounts[0]["rating"] == 4 and usage[0]["visits"] == 1
+        assert audit[0]["action"] == "issue"
+        store.manage(admin, user.user_id, "revoke")
+        with pytest.raises(AccessError):
+            store.check(user)
+    finally:
+        with original_connect(url) as conn:
+            conn.execute(f"DROP SCHEMA {schema} CASCADE")
 
 
 def test_trial_login_ui_and_upload_permission(monkeypatch, tmp_path):

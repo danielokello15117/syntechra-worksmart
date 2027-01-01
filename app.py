@@ -87,8 +87,11 @@ groups = {
 store, account = account_context()
 access_route = st.Page(access_page, title="Account access", icon=":material/person:", url_path="Access")
 if account and account["must_change"]:
-    access_route = st.Page(access_page, title="Change password", icon=":material/lock:", default=True)
-    groups = {"Account": [access_route]}
+    # Retain /Access while the role changes so the login form does not navigate
+    # to an unregistered URL. The default fallback is also a password gate.
+    groups = {"Account": [
+        st.Page(access_page, title="Change password", icon=":material/lock:", default=True),
+        access_route]}
 elif account and account["role"] == "admin":
     groups = {"Administration": [
         st.Page(admin_page, title="Access management", icon=":material/admin_panel_settings:", default=True),
