@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 TRIAL_SECONDS = 30 * 24 * 60 * 60
 ITERATIONS = 600_000
 PAGES = frozenset(("home", "Dashboard", "Financial_Explorer", "Upload", "Data_Quality",
-                   "Cleaning", "Claude_Narrative", "PDF_Report", "Productivity"))
+                   "Cleaning", "Claude_Narrative", "PDF_Report", "Productivity", "Settings"))
 REVIEW_TAGS = ("Ease of use", "Dashboard design", "Data quality", "Reporting", "Performance", "Needs improvement")
 _USERNAME = re.compile(r"[a-z0-9][a-z0-9_.-]{2,39}\Z")
 _DUMMY = "00" * 16
