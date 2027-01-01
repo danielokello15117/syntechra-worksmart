@@ -99,11 +99,12 @@ def main():
                 print("PASS: two tenant sessions isolated; administrator has no upload link or dataset content", flush=True)
                 a.get_by_role("button", name="Load bundled synthetic sample", exact=True).click()
                 for name in ("Home", "Financial dashboard", "Financial explorer", "Data quality",
-                             "Review and clean", "Claude narrative", "PDF report", "Productivity tracker"):
+                             "Review and clean", "Claude narrative", "PDF report", "Productivity tracker", "Settings"):
                     link(a, name)
                     # A completed page render contains its heading and no exception.
                     a.get_by_test_id("stMain").get_by_role("heading", level=1).wait_for()
                     assert a.get_by_test_id("stException").count() == 0, name
+                    assert a.get_by_test_id("stSidebar").get_by_role("button", name="Sign out", exact=True).count() == 1, name
                     dims = a.evaluate("""() => {
                         const m = document.querySelector('[data-testid=stMain]');
                         return [document.documentElement.scrollWidth,innerWidth,m.scrollWidth,m.clientWidth];
