@@ -1,12 +1,15 @@
 """Streamlit account boundary: no financial data is written to the control plane."""
 from datetime import datetime, timezone
 import os
+import logging
 import time
 
 import pandas as pd
 import streamlit as st
 
 from src.access import AccessError, Store, REVIEW_TAGS
+
+logger = logging.getLogger(__name__)
 
 
 def setting(name):
@@ -18,12 +21,38 @@ def setting(name):
         return None
 
 
+def database_failure_category(exc):
+    """Return a fixed category, never a DSN, credential, hostname, or raw error."""
+    detail = str(exc).lower()
+    if isinstance(exc, AccessError):
+        if "bootstrap administrator" in detail or "password of" in detail or "3–40" in detail:
+            return "bootstrap_admin_configuration"
+        return "database_configuration"
+    state = getattr(exc, "sqlstate", None)
+    if state == "42501" or "permission denied" in detail:
+        return "database_permissions"
+    if state == "28P01" or "password authentication failed" in detail or "authentication failed" in detail:
+        return "database_authentication"
+    if state == "3D000" or ("database" in detail and "does not exist" in detail):
+        return "database_not_found"
+    if "certificate" in detail or "ssl" in detail or "tls" in detail:
+        return "database_tls"
+    if "timeout" in detail or "could not translate host" in detail or "connection refused" in detail or "network is unreachable" in detail:
+        return "database_connectivity"
+    return "database_initialization"
+
+
 @st.cache_resource(show_spinner=False)
 def _initialize(url, local_path, username, _password):
     # Only configuration and schema initialization are cached, never users or records.
-    store = Store(url=url, local_path=local_path)
-    store.initialize(username, _password)
-    return store
+    try:
+        store = Store(url=url, local_path=local_path)
+        store.initialize(username, _password)
+        return store
+    except Exception as exc:
+        # Never log the exception, traceback, connection string or credentials.
+        logger.warning("WorkSmart account initialization failed: %s", database_failure_category(exc))
+        raise
 
 
 def get_store():
@@ -38,7 +67,10 @@ def get_store():
 
 def clear_workspace(principal=None):
     # Remove uploads, generated reports, filters, productivity tasks and auth widget state.
+    preferences = {key: st.session_state[key] for key in ("ws_theme", "ws_density")
+                   if key in st.session_state}
     st.session_state.clear()
+    st.session_state.update(preferences)
     if principal is not None:
         st.session_state["ws_principal"] = principal
         st.session_state["ws_last_interaction"] = time.time()
@@ -59,7 +91,9 @@ def account_context():
     except Exception:
         if principal:
             clear_workspace()
-        st.session_state["ws_access_notice"] = "Account access is unavailable or your session ended. Sign in again when available."
+            st.session_state["ws_access_notice"] = "Account access is unavailable or your session ended. Sign in again when available."
+        # Anonymous guests see the account outage on Account access, not as a
+        # distracting global banner on each public analytics page.
         # Never expose database exception text or fall back to private uploads.
         return None, None
 

@@ -11,7 +11,7 @@ def test_home_can_load_demo_and_show_consistent_financial_overview():
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     assert not app.exception
     assert any(b.label == "Load bundled synthetic sample" for b in app.button)
-    app.button[0].click().run()
+    next(b for b in app.button if b.label == "Load bundled synthetic sample").click().run()
     assert not app.exception
     assert len(app.session_state["df"]) == 300
     expected_view, expected = analysis_snapshot(app.session_state["df"])
@@ -50,3 +50,36 @@ def test_style_asset_is_local_and_has_responsive_rules():
     assert "@media" in css
     assert "stMetric" in css and "stSidebar" in css
     assert "url(" not in css  # No third-party resource or font requests.
+
+
+def test_theme_toggle_and_workspace_settings():
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    next(b for b in app.button if b.label == "Dark mode").click().run()
+    assert not app.exception
+    assert app.session_state["ws_theme"] == "Dark"
+    assert any(b.label == "Light mode" for b in app.button)
+    next(b for b in app.button if b.label == "Load bundled synthetic sample").click().run()
+    assert app.session_state["ws_theme"] == "Dark"
+    assert len(app.session_state["df"]) == 300
+
+    settings = AppTest.from_string(
+        "from src.ui_components import apply_design, settings_page\napply_design()\nsettings_page()"
+    ).run()
+    assert not settings.exception
+    settings.radio(key="_ws_appearance_choice").set_value("Dark").run()
+    assert settings.session_state["ws_theme"] == "Dark"
+    settings.radio(key="_ws_density_choice").set_value("Compact").run()
+    assert settings.session_state["ws_density"] == "Compact"
+    assert settings.session_state["ws_theme"] == "Dark"
+    assert not settings.exception
+
+
+def test_sidebar_headings_use_full_height_html_blocks_and_escape_section_labels():
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    headings = [element.proto.body for element in app.sidebar.get("html")
+                if 'class="ws-nav-label"' in element.proto.body]
+    assert len(headings) == 4
+    assert all('role="heading" aria-level="2"' in heading for heading in headings)
+    assert any("Insights &amp; reporting" in heading for heading in headings)
+    assert not any("ws-nav-label" in str(element.proto) for element in app.sidebar.get("markdown"))
+    assert not app.exception

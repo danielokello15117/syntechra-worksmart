@@ -2,10 +2,11 @@
 
 import streamlit as st
 
-from src.ui_analysis import active_analysis, show_charts, show_metrics, show_recent_transactions
+from src.ui_analysis import active_analysis, show_dashboard_workspace, show_metrics
 from src.ui_access import (access_page, account_context, admin_page, clear_workspace,
                            heartbeat, record_visit, private_upload_allowed, date_text)
-from src.ui_components import apply_design, load_demo, page_heading, sidebar_brand, sidebar_status
+from src.ui_components import (apply_design, load_demo, page_heading, sidebar_brand,
+                               sidebar_status, sidebar_navigation, settings_page, workspace_toolbar)
 
 st.set_page_config(
     page_title="SYNTECHRA WorkSmart",
@@ -18,7 +19,6 @@ st.set_page_config(
 def home() -> None:
     page_heading("SYNTECHRA WorkSmart", "Financial overview · Review, analyse and report transaction data.")
     if "df" in st.session_state:
-        st.markdown('<div class="ws-hero ws-hero-compact"><div class="ws-eyebrow">Financial workspace</div><h2>Financial overview</h2></div>', unsafe_allow_html=True)
         view, metrics, period, _ = active_analysis()
         a, b = st.columns([3, 1])
         with a:
@@ -26,14 +26,12 @@ def home() -> None:
         with b:
             st.page_link("pages/3_Dashboard.py", label="Open financial dashboard", icon=":material/arrow_forward:")
         show_metrics(metrics, period)
-        show_charts(view)
-        show_recent_transactions(view)
+        show_dashboard_workspace(view)
     else:
-        st.markdown(
+        st.html(
             '<div class="ws-hero"><div class="ws-eyebrow">Financial workspace</div>'
             '<h2>Make sense of your transaction data.</h2>'
-            '<p>Review data quality, track income and expenses, and turn validated records into clear reports.</p></div>',
-            unsafe_allow_html=True,
+            '<p>Review data quality, track income and expenses, and turn validated records into clear reports.</p></div>'
         )
         left, right = st.columns([3, 2])
         with left:
@@ -86,6 +84,7 @@ groups = {
 # Access checks occur before the protected navigation is registered.
 store, account = account_context()
 access_route = st.Page(access_page, title="Account access", icon=":material/person:", url_path="Access")
+settings_route = st.Page(lambda: settings_page(access_route), title="Settings", icon=":material/settings:", url_path="Settings")
 if account and account["must_change"]:
     # Retain /Access while the role changes so the login form does not navigate
     # to an unregistered URL. The default fallback is also a password gate.
@@ -95,18 +94,15 @@ if account and account["must_change"]:
 elif account and account["role"] == "admin":
     groups = {"Administration": [
         st.Page(admin_page, title="Access management", icon=":material/admin_panel_settings:", default=True),
-        access_route]}
+        access_route, settings_route]}
 else:
-    groups["Account"] = [access_route]
+    groups["Account"] = [access_route, settings_route]
 
 navigation = st.navigation(groups, position="hidden")
 apply_design()
 with st.sidebar:
     sidebar_brand()
-    for section, pages in groups.items():
-        st.markdown(f'<div class="ws-nav-label">{section}</div>', unsafe_allow_html=True)
-        for page in pages:
-            st.page_link(page)
+    sidebar_navigation(groups)
     if not account or account["role"] != "admin":
         sidebar_status()
     if account:
@@ -117,17 +113,8 @@ with st.sidebar:
             clear_workspace()
             st.rerun()
 
-# The compact menu remains visible independently of native sidebar collapse.
-# It uses Streamlit page links; no fragile injected JavaScript or hidden arrow dependency.
-with st.container(key="ws_quicknav"):
-    with st.popover("Workspace menu", icon=":material/menu:", width="stretch"):
-        for section, pages in groups.items():
-            st.caption(section)
-            for page in pages:
-                st.page_link(page)
-        if account and st.button("Sign out", key="menu_signout", width="stretch"):
-            clear_workspace()
-            st.rerun()
+# An in-flow toolbar stays available regardless of sidebar state.
+workspace_toolbar(groups, account)
 
 if notice := st.session_state.pop("ws_access_notice", None):
     st.warning(notice)
