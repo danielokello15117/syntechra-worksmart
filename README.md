@@ -2,7 +2,7 @@
 
 **AI-assisted financial reporting, data quality, and productivity measurement.**
 
-> Project status: **Working Streamlit prototype; Issue #1 foundation verified on GitHub. Issue #2 deterministic synthetic data and data dictionary verified locally; publication pending.** Later backlog items remain open pending acceptance testing. This is not a deployed or commercially ready product.
+> Project status: **v5 enterprise trial preview.** The prior v4.1 Streamlit prototype is deployed at https://syntechra-worksmart.streamlit.app/. This update adds a redesigned responsive workspace and 30-day, metadata-only trial account control plane. Hosted trial activation requires PostgreSQL and live acceptance testing. This is not an independently audited confidential-data service. The sections below document earlier milestone history.
 
 ## Problem and goal
 Routine spreadsheet reporting often involves repeated cleanup, chart creation, narrative drafting, and manual tracking. WorkSmart aims to help a user upload transactions, inspect quality issues, approve cleaning, analyze results, generate a PDF, and measure actual time saved. Built as a portfolio project and potential training demonstration for SYNTECHRA.
@@ -17,7 +17,7 @@ Routine spreadsheet reporting often involves repeated cleanup, chart creation, n
 - PDF reports, saved analysis metadata, and six-module training walkthrough.
 
 ## Stack
-Python 3.11+, Streamlit, pandas, openpyxl, Plotly, ReportLab, pypdf and pytest are the current dependencies. SQLite and the Anthropic SDK are planned; no credentials are needed to run the prototype.
+Python 3.11+, Streamlit, pandas, openpyxl, Plotly, ReportLab, pypdf, pytest, Anthropic SDK (optional API), and psycopg. The public fictional-data demo needs no credentials; authenticated hosting requires PostgreSQL. SQLite is used only in explicit local tests.
 
 ## Repository layout
 

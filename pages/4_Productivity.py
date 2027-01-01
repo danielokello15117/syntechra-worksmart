@@ -25,7 +25,7 @@ if records:
     left.metric("Time difference (minutes)",f'{latest["difference_minutes"]:.1f}')
     right.metric("Time reduction",f'{latest["reduction_pct"]:.1f}%' if latest["reduction_pct"] is not None else "N/A")
     frame=pd.DataFrame(records)
-    st.dataframe(frame,use_container_width=True)
+    st.dataframe(frame,width="stretch")
     st.download_button("Download observed task log",frame.to_csv(index=False),file_name="task_timings.csv",mime="text/csv")
     if st.button("Clear session timing log"):
         st.session_state["timings"]=[]

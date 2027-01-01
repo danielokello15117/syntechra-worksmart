@@ -197,3 +197,12 @@
     flex: 1 1 calc((100% - .75rem)/2) !important; width: calc((100% - .75rem)/2) !important;
   }
 }
+
+/* Final visual pass: readable material icons, a compact login panel,
+   and an integrated sidebar status footer (no overlapping caption). */
+[data-testid="stSidebar"] [data-testid="stIconMaterial"] { color: #dfe8f7 !important; }
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button { color: #e4eaf4 !important; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .35rem; }
+.ws-status { margin-top: .25rem; }
+.ws-status-footer { margin-top: .55rem; padding-top: .4rem; border-top: 1px solid #405570; color: #b7c6dd; font-size: .71rem; }
+.st-key-ws_signin { max-width: 35rem; width: 100%; background: #fff; border-radius: 13px; }

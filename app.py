@@ -40,7 +40,7 @@ def home() -> None:
             with st.container(border=True):
                 st.subheader("Try the demo")
                 st.write("Explore 300 fictional UGX transactions with built-in data quality cases.")
-                if st.button("Load bundled synthetic sample", type="primary", use_container_width=True):
+                if st.button("Load bundled synthetic sample", type="primary", width="stretch"):
                     load_demo()
                     st.rerun()
         with right:
@@ -113,19 +113,19 @@ with st.sidebar:
         st.caption(account["username"] + (" · Administrator" if account["role"] == "admin" else " · Trial"))
         if account["expires_at"]:
             st.caption("Expires " + date_text(account["expires_at"]))
-        if st.button("Sign out", key="sidebar_signout", use_container_width=True):
+        if st.button("Sign out", key="sidebar_signout", width="stretch"):
             clear_workspace()
             st.rerun()
 
 # The compact menu remains visible independently of native sidebar collapse.
 # It uses Streamlit page links; no fragile injected JavaScript or hidden arrow dependency.
 with st.container(key="ws_quicknav"):
-    with st.popover("Workspace menu", icon=":material/menu:", use_container_width=True):
+    with st.popover("Workspace menu", icon=":material/menu:", width="stretch"):
         for section, pages in groups.items():
             st.caption(section)
             for page in pages:
                 st.page_link(page)
-        if account and st.button("Sign out", key="menu_signout", use_container_width=True):
+        if account and st.button("Sign out", key="menu_signout", width="stretch"):
             clear_workspace()
             st.rerun()
 

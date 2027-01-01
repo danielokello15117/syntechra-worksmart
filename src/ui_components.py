@@ -43,5 +43,4 @@ def sidebar_status():
         message = f'<span class="ws-status-dot"></span><strong>Dataset loaded</strong><br>{len(data):,} records · {name}'
     else:
         message = '<strong>No dataset loaded</strong><br>Upload a file or try the fictional sample.'
-    st.markdown(f'<div class="ws-status">{message}</div>', unsafe_allow_html=True)
-    st.caption("Session workspace · No financial records stored in the account database.")
+    st.markdown(f'<div class="ws-status">{message}<div class="ws-status-footer">Session-only workspace</div></div>', unsafe_allow_html=True)

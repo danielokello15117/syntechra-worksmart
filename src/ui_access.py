@@ -153,11 +153,11 @@ def access_page():
     if not store:
         st.info("Trial access is not configured or temporarily unavailable. The fictional-data demo remains available.")
         return
-    with st.container(border=True):
-        with st.form("sign_in", clear_on_submit=True):
+    with st.container(border=True, key="ws_signin"):
+        with st.form("sign_in", clear_on_submit=True, border=False):
             username = st.text_input("Username", max_chars=40)
             password = st.text_input("Password", type="password", max_chars=128)
-            submitted = st.form_submit_button("Sign in", type="primary")
+            submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
         if submitted:
             now = time.monotonic()
             if now - st.session_state.get("ws_last_attempt", -1000) < 2:
@@ -216,7 +216,7 @@ def admin_page():
             "Last login": date_text(a["last_login"]), "Active days": a["active_days"],
             "Last active": a["last_active"], "Page visits": a["visits"],
             "Rating": a["rating"], "Feedback": a["topic"]} for a in accounts])
-        st.dataframe(display, hide_index=True, use_container_width=True)
+        st.dataframe(display, hide_index=True, width="stretch")
         with st.form("manage_trial"):
             selected = st.selectbox("Trial account", [a["id"] for a in accounts],
                                     format_func=lambda ident: next(a["username"] for a in accounts if a["id"] == ident))
@@ -255,6 +255,6 @@ def admin_page():
     st.subheader("Access audit")
     if audit:
         st.dataframe(pd.DataFrame([{**r, "created_at": date_text(r["created_at"])} for r in audit]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
     else:
         st.caption("Account creation and access changes appear here.")

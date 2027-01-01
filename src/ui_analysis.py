@@ -96,7 +96,7 @@ def chart_style(fig, height=280, *, cartesian=True):
 
 
 def display_chart(fig):
-    st.plotly_chart(fig, use_container_width=True, theme=None, config={"displaylogo": False, "responsive": True})
+    st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False, "responsive": True})
 
 
 def show_charts(view):
@@ -165,7 +165,7 @@ def show_recent_transactions(view):
         recent = view.sort_values("transaction_date", ascending=False, kind="stable").head(8)
         display = recent[["transaction_date", "transaction_id", "category", "transaction_type", "signed_amount"]].copy()
         display["transaction_type"] = display.transaction_type.str.title()
-        st.dataframe(display, hide_index=True, use_container_width=True,
+        st.dataframe(display, hide_index=True, width="stretch",
                      column_config={
                          "transaction_date": st.column_config.DateColumn("Date", format="YYYY-MM-DD"),
                          "transaction_id": "Reference",

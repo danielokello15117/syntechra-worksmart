@@ -24,7 +24,7 @@ if upload is not None:
         sheet = st.selectbox("Worksheet", sheets, key=f"sheet-{fingerprint}") if sheets else None
         source = read_upload(upload.name, raw, sheet)
         st.subheader("Source preview")
-        st.dataframe(source.head(30), use_container_width=True)
+        st.dataframe(source.head(30), width="stretch")
         st.subheader("Map transaction fields")
         st.caption("Review the suggested mapping. Description is optional; the other six fields are required.")
         suggested = default_mapping(source.columns)
@@ -48,6 +48,6 @@ if upload is not None:
 if "df" in st.session_state:
     st.subheader("Active dataset")
     st.caption(f"{st.session_state.original_name} • {len(st.session_state.df):,} records • Source checksum: {st.session_state.source_hash[:12]}…")
-    st.dataframe(st.session_state.df.head(30), use_container_width=True)
+    st.dataframe(st.session_state.df.head(30), width="stretch")
     st.download_button("Download unchanged original", st.session_state.original_bytes, file_name=st.session_state.original_name)
     st.caption("Continue using Data quality in the sidebar.")

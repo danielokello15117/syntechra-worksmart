@@ -93,4 +93,4 @@ variables WORKSMART_LOCAL_TEST_MODE=1 and WORKSMART_LOCAL_TEST_DB with a disposa
 private database path, and provide the bootstrap secrets locally. Never set
 local test mode in deployed Streamlit. No real secret should appear in source
 control or screenshots. Run python -m pytest -q. Browser smoke tests:
-python tests/mobile_browser_smoke.py (requires Playwright Chromium).
+python tests/mobile_browser_smoke.py and python tests/tenant_browser_smoke.py (require Playwright Chromium).
